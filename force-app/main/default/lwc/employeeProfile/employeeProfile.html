@@ -42,8 +42,10 @@
                         <!-- Stats Grid -->
                         <div class="stats-container">
                             <div class="stat-box">
-                                <div class="stat-value">{employeeData.yearsOfExperience}</div>
-                                <div class="stat-label">Years Exp.</div>
+                                <!--<div class="stat-value">{employeeData.yearsOfExperience}</div>
+                                <div class="stat-label">Years Exp.</div>-->
+                                <div class="stat-value">{employeeData.experienceDisplay}</div>
+                                <div class="stat-label">Experience</div>
                             </div>
                             <div class="stat-box">
                                 <div class="stat-value">{employeeData.projectsCompleted}</div>
@@ -111,6 +113,11 @@
                                 <div class="detail-item">
                                     <label class="detail-label">Date of Joining</label>
                                     <div class="detail-value">{employeeData.dateOfJoining}</div>
+                                </div>
+
+                                <div class="detail-item">
+                                    <label class="detail-label">Manager</label>
+                                    <div class="detail-value">{employeeData.managerName}</div>
                                 </div>
 
                                 <div class="detail-item">

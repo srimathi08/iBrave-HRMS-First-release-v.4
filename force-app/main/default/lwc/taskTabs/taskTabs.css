@@ -1,0 +1,111 @@
+.view-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.list-row {
+    display: grid;
+    grid-template-columns: 3fr 1fr 1.5fr 3fr 1.5fr 1.5fr 40px;
+    padding: 0.75rem;
+    border-bottom: 1px solid #eee;
+}
+
+.list-header {
+    font-weight: 700;
+    background: #fafafa;
+}
+
+/* Priority colors (enhanced with backgrounds) */
+.priority-high {
+    color: #ba0517;
+    font-weight: bold;
+    background-color: rgba(186, 5, 23, 0.1);
+    padding: 0.25rem;
+    border-radius: 0.25rem;
+}
+
+.priority-medium {
+    color: #8a5200;
+    font-weight: bold;
+    background-color: rgba(138, 82, 0, 0.1);
+    padding: 0.25rem;
+    border-radius: 0.25rem;
+}
+
+.priority-normal {
+    color: #1b5fbd;
+    font-weight: bold;
+    background-color: rgba(27, 95, 189, 0.1);
+    padding: 0.25rem;
+    border-radius: 0.25rem;
+}
+
+/* Due date colors (granular options) */
+.due-overdue {
+    color: #ba0517;
+    font-weight: bold;
+    background-color: rgba(186, 5, 23, 0.1);
+    padding: 0.25rem;
+    border-radius: 0.25rem;
+}
+
+.due-today {
+    color: #ffb75d;
+    font-weight: bold;
+    background-color: rgba(255, 183, 93, 0.1);
+    padding: 0.25rem;
+    border-radius: 0.25rem;
+}
+
+.due-soon {
+    color: #ff8c00;
+    font-weight: bold;
+    background-color: rgba(255, 140, 0, 0.1);
+    padding: 0.25rem;
+    border-radius: 0.25rem;
+}
+
+.due-upcoming {
+    color: #28a745;
+    font-weight: bold;
+    background-color: rgba(40, 167, 69, 0.1);
+    padding: 0.25rem;
+    border-radius: 0.25rem;
+}
+
+.due-none {
+    color: #6c757d;
+    font-weight: bold;
+    background-color: rgba(108, 117, 125, 0.1);
+    padding: 0.25rem;
+    border-radius: 0.25rem;
+}
+
+.Comments-cell {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Inline edit styles */
+.editable-cell {
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.editable-cell:hover {
+    background-color: #f0f0f0;
+}
+
+.subject-link {
+    color: #006dcc;
+    text-decoration: underline;
+}
+
+.subject-link:hover {
+    color: #004499;
+}
+
+lightning-input {
+    width: 100%;
+}

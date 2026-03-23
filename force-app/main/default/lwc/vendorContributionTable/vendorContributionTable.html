@@ -1,0 +1,81 @@
+<!--<template>
+    <lightning-card title="Vendor Contribution by Requirement">
+        <div class="slds-scrollable_x">
+
+            <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+                <thead>
+                    <tr>
+                        <th>Client</th>
+                        <th>Requirement</th>
+
+                        <template for:each={vendors} for:item="vendor">
+                            <th key={vendor}>{vendor}</th>
+                        </template>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <template for:each={rows} for:item="row">
+                        <tr key={row.key}>
+                            <td>{row.clientName}</td>
+                            <td>{row.reqName}</td>
+
+                            <template for:each={row.vendorCells} for:item="cell">
+                                <td key={cell.vendor}>
+                                    {cell.value}
+                                </td>
+                            </template>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+
+        </div>
+    </lightning-card>
+</template>  -->
+
+
+<template>
+    <lightning-card title="Vendor Contribution by Requirement">
+        <div class="slds-scrollable_x">
+
+            <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+
+                <thead>
+                    <!-- Header Row 1 -->
+                    <tr>
+                        <th rowspan="2">Customer</th>
+                        <template for:each={vendors} for:item="vendor">
+                            <th key={vendor.key} colspan={requirements.length}>
+                                {vendor.name}
+                            </th>
+                        </template>
+                    </tr>
+
+                    <!-- Header Row 2 -->
+                    <tr>
+                        <template for:each={vendors} for:item="vendor">
+                            <template for:each={requirements} for:item="req">
+                                <th key={req.key}>{req.name}</th>
+                            </template>
+                        </template>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <template for:each={rows} for:item="row">
+                        <tr key={row.key}>
+                            <td>{row.clientName}</td>
+
+                            <template for:each={row.cells} for:item="cell">
+                                <td key={cell.key}>{cell.value}</td>
+                            </template>
+
+                        </tr>
+                    </template>
+                </tbody>
+
+            </table>
+        </div>
+    </lightning-card>
+</template>

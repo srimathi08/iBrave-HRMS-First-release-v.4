@@ -148,7 +148,21 @@
 }
 
 .quick-actions::-webkit-scrollbar {
-    display: none;
+    height: 3px;
+}
+
+.quick-actions::-webkit-scrollbar-track {
+    background: #eef0f8;
+    border-radius: 3px;
+}
+
+.quick-actions::-webkit-scrollbar-thumb {
+    background: #c0c4d6;
+    border-radius: 3px;
+}
+
+.quick-actions::-webkit-scrollbar-thumb:hover {
+    background: #667eea;
 }
 
 .quick-chip {

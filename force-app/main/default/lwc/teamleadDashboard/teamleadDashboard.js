@@ -107,8 +107,8 @@ export default class TeamLeadDashboard extends LightningElement {
             /* ── Employee_Attendance__c ── */
             this.attendanceRecords = att.map(r => ({
                 ...r,
-                displayDate:    this._fmtDate(r.Date__c),
-                //displayDay:     this._fmtDay(r.Attendance_Date__c),
+                displayDate:    this._fmtDate(r.Attendance_Date__c),
+                displayDay:     this._fmtDay(r.Attendance_Date__c),
                 displayCheckIn:  r.Check_In_Time__c  ? this._fmtTime(r.Check_In_Time__c)  : '—',
                 displayCheckOut: r.Check_Out_Time__c ? this._fmtTime(r.Check_Out_Time__c) : '—',
                 displayHours:    r.Work_Duration__c  ? `${r.Work_Duration__c}h`           : '—',

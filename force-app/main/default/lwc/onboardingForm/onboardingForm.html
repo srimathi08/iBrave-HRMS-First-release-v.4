@@ -37,7 +37,7 @@
                                 label="Salutation"
                                 value={candidateData.Salutation__c}
                                 options={salutationOptions}
-                                onchange={handleCandidateChange}
+                                disabled
                                 class="form-field">
                             </lightning-combobox>
 
@@ -45,7 +45,7 @@
                                 name="First_Name__c"
                                 label="First Name"
                                 value={candidateData.First_Name__c}
-                                onchange={handleCandidateChange}
+                                disabled
                                 required
                                 class="form-field">
                             </lightning-input>
@@ -54,7 +54,7 @@
                                 name="Middle_Name__c"
                                 label="Middle Name"
                                 value={candidateData.Middle_Name__c}
-                                onchange={handleCandidateChange}
+                                disabled
                                 class="form-field">
                             </lightning-input>
 
@@ -62,7 +62,7 @@
                                 name="Last_Name__c"
                                 label="Last Name"
                                 value={candidateData.Last_Name__c}
-                                onchange={handleCandidateChange}
+                                disabled
                                 required
                                 class="form-field">
                             </lightning-input>
@@ -75,7 +75,7 @@
                                 name="Personal_Email__c"
                                 label="Personal Email"
                                 value={candidateData.Personal_Email__c}
-                                onchange={handleCandidateChange}
+                                disabled
                                 required
                                 class="form-field">
                             </lightning-input>
@@ -96,6 +96,7 @@
                                 label="Date of Birth"
                                 value={candidateData.Date_Of_Birth__c}
                                 onchange={handleCandidateChange}
+                                max={todayDate}
                                 required
                                 class="form-field">
                             </lightning-input>
@@ -131,7 +132,7 @@
                             <div class="form-field id-input">
                                 <lightning-input
                                     name="Aadhar_Card_Number__c"
-                                    label="Aadhar Card Number*"
+                                    label="Aadhar Card Number"
                                     value={candidateData.Aadhar_Card_Number__c}
                                     onchange={handleCandidateChange}
                                     maxlength="12"
@@ -143,7 +144,7 @@
                             <div class="upload-field-wrapper file-inline">
                                 <label class="slds-form-element__label">Upload Aadhar Proof*</label>
                                 <div class="file-input-row">
-                                    <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange={handleFileChangeAadhar} class="slds-input file-compact" />
+                                    <input type="file" accept=".pdf,.jpg,.jpeg,.png,.jfif" onchange={handleFileChangeAadhar} class="slds-input file-compact" />
                                     <template if:true={aadharFileName}>
                                         <span class="selected-file">{aadharFileName}</span>
                                     </template>
@@ -158,7 +159,7 @@
                         <div class="form-row id-with-upload">
                             <lightning-input
                                 name="PAN_Number__c"
-                                label="PAN Number*"
+                                label="PAN Number"
                                 value={candidateData.PAN_Number__c}
                                 onchange={handleCandidateChange}
                                 maxlength="10"
@@ -169,7 +170,7 @@
                             <div class="upload-field-wrapper file-inline">
         <label class="slds-form-element__label">Upload PAN Proof*</label>
         <div class="file-input-row">
-            <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange={handleFileChangePAN} class="slds-input file-compact" />
+            <input type="file" accept=".pdf,.jpg,.jpeg,.png,.jfif" onchange={handleFileChangePAN} class="slds-input file-compact" />
             <span class="selected-file" if:true={panFileName}>{panFileName}</span>
             <template if:true={panUploaded}>
                 <span class="upload-success">✓ Uploaded</span>
@@ -191,7 +192,7 @@
                             <div class="upload-field-wrapper file-inline">
                         <label class="slds-form-element__label">Upload UAN Document</label>
                         <div class="file-input-row">
-                            <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange={handleFileChangeUAN} class="slds-input file-compact" />
+                            <input type="file" accept=".pdf,.jpg,.jpeg,.png,.jfif" onchange={handleFileChangeUAN} class="slds-input file-compact" />
                             <span class="selected-file" if:true={uanFileName}>{uanFileName}</span>
                             <template if:true={uanUploaded}>
                                 <span class="upload-success">✓ Uploaded</span>
@@ -212,7 +213,7 @@
                             <div class="upload-field-wrapper file-inline">
                                 <label class="slds-form-element__label">Upload Driving License</label>
                                 <div class="file-input-row">
-                                    <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange={handleFileChangeDL} class="slds-input file-compact" />
+                                    <input type="file" accept=".pdf,.jpg,.jpeg,.png,.jfif" onchange={handleFileChangeDL} class="slds-input file-compact" />
                                     <span class="selected-file" if:true={dlFileName}>{dlFileName}</span>
                                     <template if:true={dlUploaded}>
                                         <span class="upload-success">✓ Uploaded</span>
@@ -374,7 +375,7 @@
             name="Mode_Of_Advertising__c"
             label="Mode of Advertising"
             value={candidateData.Mode_Of_Advertising__c}
-            onchange={handleSourceChange}
+            onchange={handleCandidateChange}
             class="form-field">
         </lightning-input>
     </div>
@@ -387,7 +388,7 @@
             name="Referred_Person_Name__c"
             label="Referred Person Name"
             value={candidateData.Referred_Person_Name__c}
-            onchange={handleSourceChange}
+            onchange={handleCandidateChange}
             class="form-field">
         </lightning-input>
     </div>
@@ -400,7 +401,7 @@
             name="Campus_Name__c"
             label="Campus Name"
             value={candidateData.Campus_Name__c}
-            onchange={handleSourceChange}
+            onchange={handleCandidateChange}
             class="form-field">
         </lightning-input>
 
@@ -408,7 +409,7 @@
             name="Campus_City__c"
             label="Campus City"
             value={candidateData.Campus_City__c}
-            onchange={handleSourceChange}
+            onchange={handleCandidateChange}
             class="form-field">
         </lightning-input>
     </div>
@@ -421,7 +422,7 @@
             name="Consultancy_Name__c"
             label="Consultancy Name"
             value={candidateData.Consultancy_Name__c}
-            onchange={handleSourceChange}
+            onchange={handleCandidateChange}
             class="form-field">
         </lightning-input>
     </div>
@@ -535,12 +536,13 @@
 
                                 <!--<template if:true={edu.Certificate_Attached__c}>-->
                                     <div class="form-row">
-                                       <label class="slds-form-element__label">Upload Education Certificate</label>
+                                       <label class="slds-form-element__label">Upload Education Certificate*</label>
     <input type="file"
-           accept=".pdf,.jpg,.jpeg,.png"
+           accept=".pdf,.jpg,.jpeg,.png,.jfif"
            data-index={index}
            class="edu-file-input"
-           onchange={handleEducationFileUpload}>
+           onchange={handleEducationFileUpload}
+           required>
                                     </div>
                                     <template if:true={edu.uploadedFiles}>
                                         <div class="uploaded-files">
@@ -825,14 +827,15 @@
                                 </div>
 
                                 <div class="form-row">
-                                    <h4 class="section-subtitle-small">Relieving Letter / Experience Certificate</h4>
-                                    <label class="slds-form-element__label">Upload Experience Certificate</label>
+                                    <h4 class="section-subtitle-small">Relieving Letter / Experience Certificate*</h4>
+                                    <label class="slds-form-element__label">Upload Experience Certificate*</label>
                                     <div class="file-input-row">
                                         <input type="file"
-                                            accept=".pdf,.jpg,.jpeg,.png"
+                                            accept=".pdf,.jpg,.jpeg,.png,.jfif"
                                             data-index={index}
                                             class="work-file-input file-compact"
-                                            onchange={handleWorkFileUpload}>
+                                            onchange={handleWorkFileUpload}
+                                            required>
                                         <span class="selected-file" if:true={work.fileName}>{work.fileName}</span>
                                     </div>
                                 </div>
@@ -1015,7 +1018,7 @@
                 <label class="slds-form-element__label">Upload Bank Proof</label>
                 <div class="file-input-row">
                     <input type="file" 
-                        accept=".pdf,.jpg,.jpeg,.png" 
+                        accept=".pdf,.jpg,.jpeg,.png,.jfif" 
                         data-index={index} 
                         onchange={handleBankFileChange} 
                         class="slds-input file-compact" />
@@ -1060,33 +1063,83 @@
                         
                         <div class="review-section">
                             <h3>Personal Information</h3>
-                            <p><strong>Name:</strong> {candidateData.Salutation__c} {candidateData.First_Name__c} {candidateData.Middle_Name__c} {candidateData.Last_Name__c}</p>
+                            <p><strong>Salutation:</strong> {candidateData.Salutation__c}</p>
+                            <p><strong>First Name:</strong> {candidateData.First_Name__c}</p>
+                            <p><strong>Middle Name:</strong> {candidateData.Middle_Name__c}</p>
+                            <p><strong>Last Name:</strong> {candidateData.Last_Name__c}</p>
                             <p><strong>Email:</strong> {candidateData.Personal_Email__c}</p>
                             <p><strong>Phone:</strong> {candidateData.Phone_No__c}</p>
                             <p><strong>Date of Birth:</strong> {candidateData.Date_Of_Birth__c}</p>
                             <p><strong>Gender:</strong> {candidateData.Gender__c}</p>
+                            <p><strong>Blood Group:</strong> {candidateData.Blood_Group__c}</p>
                         </div>
 
                         <div class="review-section">
-                            <h3>Address</h3>
-                            <p><strong>Communication:</strong> {candidateData.Communication_Address__Street__s}, {candidateData.Communication_Address__City__s}, {candidateData.Communication_Address__StateCode__s} {candidateData.Communication_Address__PostalCode__s}</p>
-                            <p><strong>Permanent:</strong> {candidateData.Permanent_Address__Street__s}, {candidateData.Permanent_Address__City__s}, {candidateData.Permanent_Address__StateCode__s} {candidateData.Permanent_Address__PostalCode__s}</p>
+                            <h3>Identity Documents</h3>
+                            <p><strong>Aadhar Card Number:</strong> {candidateData.Aadhar_Card_Number__c}</p>
+                            <p><strong>PAN Number:</strong> {candidateData.PAN_Number__c}</p>
+                            <p><strong>UAN Number:</strong> {candidateData.UAN_Number__c}</p>
+                            <p><strong>Driving License:</strong> {candidateData.Driving_License_Number__c}</p>
+                        </div>
+
+                        <div class="review-section">
+                            <h3>Address & Contact</h3>
+                            <p><strong>Communication Address:</strong> {candidateData.Communication_Address__Street__s}, {candidateData.Communication_Address__City__s}, {candidateData.Communication_Address__StateCode__s} {candidateData.Communication_Address__PostalCode__s}</p>
+                            <p><strong>Permanent Address:</strong> {candidateData.Permanent_Address__Street__s}, {candidateData.Permanent_Address__City__s}, {candidateData.Permanent_Address__StateCode__s} {candidateData.Permanent_Address__PostalCode__s}</p>
+                        </div>
+
+                        <div class="review-section">
+                            <h3>Additional Information</h3>
+                            <p><strong>Source of Applicant:</strong> {candidateData.Source_Of_Applicant__c}</p>
+                            <template if:true={isAdvertisement}>
+                                <p><strong>Mode of Advertising:</strong> {candidateData.Mode_Of_Advertising__c}</p>
+                            </template>
+                            <template if:true={isReferred}>
+                                <p><strong>Referred Person Name:</strong> {candidateData.Referred_Person_Name__c}</p>
+                            </template>
+                            <template if:true={isCampus}>
+                                <p><strong>Campus Name:</strong> {candidateData.Campus_Name__c}</p>
+                                <p><strong>Campus City:</strong> {candidateData.Campus_City__c}</p>
+                            </template>
+                            <template if:true={isConsultancy}>
+                                <p><strong>Consultancy Name:</strong> {candidateData.Consultancy_Name__c}</p>
+                            </template>
                         </div>
 
                         <div class="review-section">
                             <h3>Education Records: {educationRecords.length}</h3>
+                            <template for:each={educationRecords} for:item="edu">
+                                <p key={edu.uniqueId}>
+                                    <strong>{edu.Education_Type__c}</strong> in {edu.Course_Stream__c} from {edu.Institution_Name__c} ({edu.Year_of_Completion__c})
+                                </p>
+                            </template>
                         </div>
 
                         <div class="review-section">
                             <h3>Family Members: {familyRecords.length}</h3>
+                            <template for:each={familyRecords} for:item="family">
+                                <p key={family.uniqueId}>
+                                    <strong>{family.Name__c}</strong> - {family.Relationship__c} (DOB: {family.Date_Of_Birth__c})
+                                </p>
+                            </template>
                         </div>
 
                         <div class="review-section">
                             <h3>Work Experience: {workRecords.length}</h3>
+                            <template for:each={workRecords} for:item="work">
+                                <p key={work.uniqueId}>
+                                    <strong>{work.Company_Name__c}</strong> - {work.Designation__c} ({work.Start_Date__c} to {work.End_Date__c})
+                                </p>
+                            </template>
                         </div>
 
                         <div class="review-section">
                             <h3>Bank Accounts: {bankRecords.length}</h3>
+                            <template for:each={bankRecords} for:item="bank">
+                                <p key={bank.uniqueId}>
+                                    <strong>{bank.Bank_Name__c}</strong> - {bank.Account_Type__c} ({bank.Account_Number__c})
+                                </p>
+                            </template>
                         </div>
 
                         <div class="checkbox-container">

@@ -1,0 +1,39 @@
+<template>
+    <lightning-card title="Account Documents" icon-name="standard:file">
+        <div class="slds-p-around_medium">
+            
+            <!-- Document Type Selection -->
+            <lightning-combobox
+                label="Select Document Type"
+                placeholder="Choose Document Type"
+                options={docTypeOptions}
+                value={selectedDocType}
+                onchange={handleDocTypeChange}>
+            </lightning-combobox>
+
+            <!-- Upload Files -->
+            <lightning-file-upload
+                label="Upload File(s)"
+                name="fileUploader"
+                record-id={recordId}
+                multiple
+                onuploadfinished={handleUploadFinished}
+                accept=".pdf,.png,.jpg,.jpeg">
+            </lightning-file-upload>
+        </div>
+
+        <div class="slds-p-around_medium">
+            <template if:true={files.length}>
+                <lightning-datatable
+                    key-field="Id"
+                    data={files}
+                    columns={columns}
+                    hide-checkbox-column>
+                </lightning-datatable>
+            </template>
+            <template if:false={files.length}>
+                <p class="slds-text-body_small">No files uploaded yet.</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

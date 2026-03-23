@@ -1,0 +1,74 @@
+<template>
+<lightning-card title={userWelcomeMessage} icon-name="utility:robot">
+<div class="chat-body" data-id="chatBody">
+<template for:each={messages} for:item="msg">
+    <div key={msg.id} class={msg.cssClass}>
+        <div class="bubble">
+            {msg.text}
+        </div>
+    </div>
+</template>
+</div>
+
+<div class="slds-docked-form-footer">
+        <div class="chatgpt-wrapper">
+
+<template if:true={pastedImages.length}>
+<div class="image-preview-container">
+    <template for:each={pastedImages} for:item="img">
+        <div key={img.id} class="image-preview">
+            <img src={img.src} />
+            <button
+                class="remove-btn"
+                data-id={img.id}
+                onclick={removeImage}
+            >✕</button>
+        </div>
+    </template>
+</div>
+</template>
+
+
+
+
+
+<div class="chatgpt-input-box">
+    <!-- Left Icon -->
+    <button class="icon-btn left" title="Add">
+        <lightning-icon icon-name="utility:attach" size="x-small"></lightning-icon>
+    </button>
+    <template if:false={isRecording}>
+    <!-- Textarea -->
+    <textarea
+        class="chatgpt-textarea"
+        placeholder="Ask anything"
+        rows="1"
+        oninput={autoResize}
+        onkeydown={handleKeyDown}
+        onpaste={handlePaste}
+    ></textarea>
+</template>
+    <template if:true={isRecording}>
+<div class="chatgpt-textarea waveform">
+<template for:each={bars} for:item="bar">
+    <span key={bar.id} style={bar.style}></span>
+</template>
+</div>
+</template>
+
+
+    <!-- Right Icon -->
+    <button class="icon-btn right" title="Voice" onclick={startVoiceInput}>
+        <lightning-icon icon-name="utility:record" size="x-small" ></lightning-icon>
+    </button>
+    <button class="icon-btn right" title="Submit" onclick={handleSubmit}>
+        <lightning-icon icon-name="utility:send" size="x-small" ></lightning-icon>
+    </button>
+</div>
+</div>  
+</div>
+
+
+</lightning-card>   
+
+</template>

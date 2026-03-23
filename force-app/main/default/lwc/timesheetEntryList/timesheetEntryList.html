@@ -7,7 +7,6 @@
                     <th>Date</th>
                     <th>Project</th>
                     <th>Task</th>
-                    <th>Description</th>
                     <th>Time</th>
                     <th>Hours</th>
                     <th>Status</th>
@@ -22,9 +21,7 @@
                     <tr key={entry.id}>
                         <td>{entry.date}<br/><small>{entry.day}</small></td>
                         <td>{entry.project}</td>
-                        <td>{entry.task}</td>
-                       
-                        <td>{entry.description}</td>
+                    <td>{entry.task}</td>
    
                         <td>{entry.startTime} - {entry.endTime}</td>
                         <td>Regular: {entry.hours}h<template if:true={entry.overtime}>, OT: {entry.overtime}h</template></td>

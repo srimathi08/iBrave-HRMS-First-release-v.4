@@ -287,7 +287,6 @@
                     <th>Date</th>
                     <th>Project</th>
                     <th>Task</th>
-                    <th>Description</th>
                     <th>Regular Hours</th>
                     <th>Overtime Hours</th>
                     <th>Total Hours</th>
@@ -306,7 +305,6 @@
                             </td>
                             <td>{entry.project}</td>
                             <td>{entry.task}</td>
-                            <td>{entry.description}</td>
                             <td class="hours-cell">{entry.hours}</td>
                             <td class="hours-cell">{entry.overtime}</td>
                             <td class="hours-cell total-hours">{entry.totalHours}</td>
@@ -322,7 +320,7 @@
                             <strong>Week Total: {weekTotalHours} hours</strong>
                             <span class="total-breakdown">(Regular: {weekRegularHours}h, Overtime: {weekOvertimeHours}h)</span>
                         </td>
-                        <td colspan="7"></td>
+                        <td colspan="6"></td>
                     </tr>
                 </template>
                 <template if:false={weeklyEntries.length}>

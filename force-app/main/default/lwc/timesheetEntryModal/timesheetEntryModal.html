@@ -247,6 +247,15 @@
                             message-when-value-missing="Please select a project">
                         </lightning-combobox>
 
+                        <template lwc:if={row.relatedOptions.length}>
+                            <lightning-combobox class="form-input related-project-field" label="Related Project"
+                                value={row.relatedProjectId} options={row.relatedOptions}
+                                placeholder="Select Related Project" data-index={index} data-field="relatedProjectId"
+                                onchange={handleRowChange} required
+                                message-when-value-missing="Please select a related project">
+                            </lightning-combobox>
+                        </template>
+
                         <div class="grid-2-col status-row">
                             <lightning-combobox class="form-input status-field" label="Status" value={row.status}
                                 options={statusOptions} placeholder="Select" data-index={index} data-field="status"
@@ -276,11 +285,6 @@
                             data-field="task" onchange={handleRowChange} required
                             message-when-value-missing="Please enter a task">
                         </lightning-textarea>
-
-                        <lightning-textarea class="form-input description-field" label="Description"
-                            placeholder="Add details about this task..." value={row.description} data-index={index}
-                            data-field="description" onchange={handleRowChange}>
-                        </lightning-textarea>
                     </div>
                 </template>
             </div>
@@ -306,6 +310,13 @@
                 <lightning-combobox label="Project *" value={entryProject} options={projectOptions}
                     onchange={handleInputChange} required></lightning-combobox>
 
+                <template lwc:if={singleRelatedOptions.length}>
+                    <lightning-combobox label="Related Project" value={relatedProjectId} options={singleRelatedOptions}
+                        onchange={handleInputChange} name="relatedProject" required
+                        message-when-value-missing="Please select a related project">
+                    </lightning-combobox>
+                </template>
+
                 <div class="grid-2-col">
                     <lightning-combobox label="Status *" value={status} options={statusOptions}
                         onchange={handleInputChange}></lightning-combobox>
@@ -325,8 +336,6 @@
                 </div>
 
                 <lightning-input label="Task *" value={task} onchange={handleInputChange}></lightning-input>
-                <lightning-textarea label="Description" value={description}
-                    onchange={handleInputChange}></lightning-textarea>
             </div>
         </lightning-modal-body>
         <lightning-modal-footer>

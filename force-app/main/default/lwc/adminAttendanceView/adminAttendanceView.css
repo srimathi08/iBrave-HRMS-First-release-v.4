@@ -1,14 +1,5 @@
-/* ============================================
-   ADMIN ATTENDANCE VIEW - COMPLETE CSS
-   Version: 1.0
-   Date: 2025-10-10
-   Author: Salesforce Consultant
-   ============================================ */
-
-/* ============================================
-   MAIN CONTAINER
-   ============================================ */
-
+/*MAIN CONTAINER*/
+  
 .admin-attendance-wrapper {
     background: #f3f3f3;
     min-height: 100vh;
@@ -16,9 +7,7 @@
     font-family: 'Salesforce Sans', Arial, sans-serif;
 }
 
-/* ============================================
-   PAGE HEADER
-   ============================================ */
+   /*PAGE HEADER*/
 
 .page-header {
     background: linear-gradient(135deg, #1589ee 0%, #0070d2 100%);
@@ -77,10 +66,8 @@
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
-/* ============================================
-   FILTERS SECTION
-   ============================================ */
-
+   /*FILTERS SECTION*/
+ 
 .filters-section {
     background: white;
     border-radius: 12px;
@@ -235,10 +222,8 @@
     font-weight: 600;
 }
 
-/* ============================================
-   RESULTS SECTION
-   ============================================ */
-
+   /*RESULTS SECTION*/
+   
 .results-section {
     background: white;
     border-radius: 12px;
@@ -282,9 +267,7 @@
     gap: 8px;
 }
 
-/* ============================================
-   TABLE CONTAINER
-   ============================================ */
+   /*TABLE CONTAINER*/
 
 .table-container {
     position: relative;
@@ -342,10 +325,8 @@
     padding: 0 32px;
 }
 
-/* ============================================
-   TABLE STYLES
-   ============================================ */
-
+   /*TABLE STYLES*/
+ 
 .attendance-table {
     width: 100%;
     border-collapse: separate;
@@ -606,10 +587,8 @@
     text-align: center;
 }
 
-/* ============================================
-   EMPTY STATE
-   ============================================ */
-
+   /*EMPTY STATE*/
+  
 .empty-state {
     display: flex;
     flex-direction: column;
@@ -644,10 +623,8 @@
     padding: 0 32px;
 }
 
-/* ============================================
-   PAGINATION
-   ============================================ */
-
+  /* PAGINATION*/
+   
 .pagination-section {
     display: flex;
     justify-content: space-between;

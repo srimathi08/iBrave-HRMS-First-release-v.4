@@ -420,7 +420,14 @@ isPublicHoliday(date) {
     // ==================== COMPUTED PROPERTIES ====================
     
     get hasLeaveBalances() {
-        return this.employeeLeaveBalances && this.employeeLeaveBalances.length > 0;
+        return this.displayedLeaveBalances && this.displayedLeaveBalances.length > 0;
+    }
+
+    get displayedLeaveBalances() {
+        return (this.employeeLeaveBalances || []).filter(balance => 
+            balance.leaveTypeName !== 'Loss of Pay' && 
+            balance.leaveCode !== 'LOP'
+        );
     }
 
     get hasUpcomingHolidays() {

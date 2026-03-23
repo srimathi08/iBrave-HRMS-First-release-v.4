@@ -1,0 +1,167 @@
+/* =======================
+   Layout (outer wrapper)
+   ======================= */
+.resume-container {
+  position: relative;
+  min-height: 1000px;
+  padding: 0;                          /* no inner padding */
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #fff;
+  color: #333;
+  max-width: 900px;
+  margin: 0 auto;
+  box-shadow: 0 4px 12px rgba(0,0,0,.1);
+  border-radius: 8px;
+}
+
+/* =======================
+   Capture Box (exported)
+   Only THIS node is passed to dom-to-image
+   ======================= */
+.resume-page {
+  width: 794px;                        /* ≈ A4 width @ 96dpi */
+  margin: 0;                           /* JS handles margins in PDF */
+  padding: 8px 0 0 0;                  /* small top breathing room under logo */
+  background: #fff;
+  box-sizing: border-box;
+  overflow: visible;                    /* required for dom-to-image */
+}
+
+/* Ensure nothing bursts past edges */
+.resume-page,
+.resume-page * {
+  box-sizing: border-box;
+}
+
+/* =======================
+   Content
+   ======================= */
+.resume-content {
+  margin: 0;
+  max-width: none;                     /* full width */
+  font-size: 16px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+/* If you prefer a narrower reading column, switch to:
+.resume-content { margin: 0 auto; max-width: 680px; }
+*/
+
+.resume-content h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  color: #222;
+}
+
+.resume-content h2 {
+  font-size: 20px;
+  margin: 18px 0 8px 0;
+  color: #444;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 4px;
+}
+
+.resume-content p { margin: 8px 0; }
+
+/* Lists */
+.resume-content ul {
+  list-style: disc inside;
+  margin: 8px 0 16px 16px;
+  padding: 0;
+}
+.resume-content li { margin-bottom: 6px; }
+
+/* Tables: fill width and wrap cells */
+.resume-content table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  max-width: 100%;
+  word-wrap: break-word;
+}
+.resume-content th,
+.resume-content td {
+  border: 1px solid #e5e5e5;
+  padding: 6px 8px;
+}
+
+/* Inline images in content */
+.resume-content img {
+  max-width: 100%;
+  height: auto;
+  display: block;                      /* avoids inline gaps */
+}
+
+/* =======================
+   Branding (logo & badges)
+   ======================= */
+
+/* On-screen logo (the PDF logo is drawn per-page in JS) */
+.company-logo {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  max-width: 120px;
+  height: auto;
+}
+
+/* Badges: use static flow so long content never overlaps them.
+   If you really want them pinned, switch to position:absolute again. */
+.badge-container {
+  position: static;
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  justify-content: flex-start;
+  margin-top: 12px;
+}
+.badge-img {
+  max-width: 30px;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 2px 5px rgba(0,0,0,.15);
+  object-fit: contain;
+}
+
+/* Contact info */
+.contact-info {
+  font-size: 14px;
+  margin: 0 0 16px 0;
+  color: #555;
+}
+.contact-info span {
+  display: inline-block;
+  margin-right: 15px;
+}
+
+/* =======================
+   Salesforce wrappers
+   ======================= */
+:host,
+.slds-card,
+.slds-card__body,
+.slds-card__body_inner {
+  overflow: visible;                   /* prevent clipping around capture node */
+}
+
+/* =======================
+   Print (browser print only)
+   ======================= */
+@media print {
+  body { background: #fff; }
+  .resume-container {
+    box-shadow: none;
+    border-radius: 0;
+    margin: 0;
+    width: 100%;
+    min-height: auto;
+  }
+  .company-logo { max-width: 100px; }
+  .badge-container {
+    position: static;
+    margin-top: 1rem;
+    justify-content: flex-start;
+  }
+}

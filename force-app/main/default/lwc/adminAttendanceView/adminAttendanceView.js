@@ -1,17 +1,8 @@
-/**
- * @description Admin Attendance View LWC Controller - Enhanced with Dropdown Filters
- * @author Salesforce Consultant
- * @date 2025-10-17
- * @version 2.1 - Fixed CSV export and initial load behavior
- */
-
 import { LightningElement, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 // Import Apex Methods
 import getAdminAttendanceRecords from '@salesforce/apex/AdminAttendanceViewController.getAdminAttendanceRecords';
-//import getEmployeeIds from '@salesforce/apex/AdminAttendanceViewController.getEmployeeIds';
-//import getEmployeeNames from '@salesforce/apex/AdminAttendanceViewController.getEmployeeNames';
 import getDepartments from '@salesforce/apex/AdminAttendanceViewController.getDepartments';
 import exportAttendanceToCSV from '@salesforce/apex/AdminAttendanceViewController.exportAttendanceToCSV';
 import searchEmployeesLightweight from '@salesforce/apex/AdminAttendanceViewController.searchEmployeesLightweight';
@@ -76,8 +67,7 @@ export default class AdminAttendanceView extends LightningElement {
     // ✅ NEW: Clean up event listener
     document.removeEventListener('click', this.handleDocumentClick.bind(this));
 }
-    
-
+   
     handleDocumentClick(event) {
     // Close suggestions if clicking outside the search fields
     const empIdField = this.template.querySelector('[name="employeeId"]');
@@ -97,10 +87,6 @@ export default class AdminAttendanceView extends LightningElement {
     }
 }
 
-
-    /**
-     * ✅ UPDATED: Initialize component - Load dropdown options ONLY (no data initially)
-     */
     initializeComponent() {
         // Set default date range (last 7 days)
         const today = new Date();
@@ -111,19 +97,14 @@ export default class AdminAttendanceView extends LightningElement {
         this.endDate = this.formatDateForInput(today);
         
         console.log('Default date range:', this.startDate, 'to', this.endDate);
-        
-        // Load dropdown options only
-        //this.loadEmployeeIds();
-        //this.loadEmployeeNames();
+      
         this.loadDepartments();
         
         // ✅ CHANGED: DO NOT load initial data - wait for user to apply filters
         console.log('✅ Waiting for user to apply filters before loading data');
     }
     
-    /**
-     * Load Employee IDs for dropdown
-     */
+   //Load Employee IDs for dropdown
     loadEmployeeIds() {
         getEmployeeIds()
             .then(result => {
@@ -150,9 +131,8 @@ export default class AdminAttendanceView extends LightningElement {
             });
     }
     
-    /**
-     * Load Employee Names for dropdown
-     */
+       //Load Employee Names for dropdown
+    
     loadEmployeeNames() {
         getEmployeeNames()
             .then(result => {
@@ -179,9 +159,7 @@ export default class AdminAttendanceView extends LightningElement {
             });
     }
     
-    /**
-     * Load departments for filter dropdown
-     */
+    //Load departments for filter dropdown
     loadDepartments() {
         getDepartments()
             .then(result => {
@@ -209,12 +187,9 @@ export default class AdminAttendanceView extends LightningElement {
     }
     
     // ============================================
-    // DATA LOADING
+    // DATA LOADING 
     // ============================================
-    
-    /**
-     * Load attendance data from Apex
-     */
+    //Load attendance data from Apex
     loadAttendanceData() {
         this.isLoading = true;
         this.hasError = false;
@@ -273,26 +248,7 @@ export default class AdminAttendanceView extends LightningElement {
             });
     }
     
-    // ============================================
-    // FILTER HANDLERS
-    // ============================================
-    
-    
-    // handleEmployeeIdChange(event) {
-    //     this.employeeIdFilter = event.detail.value;
-    //     console.log('Employee ID filter:', this.employeeIdFilter);
-    // }
-    
-    // handleEmployeeNameChange(event) {
-    //     this.employeeNameFilter = event.detail.value;
-    //     console.log('Employee Name filter:', this.employeeNameFilter);
-    // }
-
-
-
-// ============================================
 // FILTER HANDLERS
-// ============================================
 
 handleEmployeeIdChange(event) {
     this.employeeIdFilter = event.target.value;
@@ -734,9 +690,9 @@ handleEmployeeNameSuggestionClick(event) {
         return JSON.stringify(error);
     }
     
-    /**
-     * Handle error state
-     */
+    
+//Handle error state
+    
     handleError(errorMsg) {
         this.hasError = true;
         this.errorMessage = errorMsg;
@@ -747,9 +703,8 @@ handleEmployeeNameSuggestionClick(event) {
         this.showToast('Error', errorMsg, 'error');
     }
     
-    /**
-     * Show toast notification
-     */
+//Show toast notification
+     
     showToast(title, message, variant) {
         const event = new ShowToastEvent({
             title: title,

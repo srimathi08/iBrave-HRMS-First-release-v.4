@@ -254,11 +254,13 @@ export default class VoiceChatAssistant extends LightningElement {
     }
 
     handleQuickAttendance() {
-        this._processUserInput('My attendance');
+        this._addUserMessage('My attendance');
+        this._handleAttendanceSummary();
     }
 
     handleQuickLogTimesheet() {
-        this._processUserInput('Log timesheet');
+        this._addUserMessage('Log timesheet');
+        this._startTimesheetGuideFlow();
     }
 
     handleQuickApplyLeave() {
@@ -296,6 +298,27 @@ export default class VoiceChatAssistant extends LightningElement {
         if (checkOutRegex.test(lower)) {
             this._conversationState = null;
             this._handleCheckOut();
+            return;
+        }
+
+        const leaveBalanceRegex = /\b(leave.*balance|how.*many.*leaves|my.*leaves|leave.*remaining|leaves.*remaining)\b/i;
+        if (leaveBalanceRegex.test(lower)) {
+            this._conversationState = null;
+            this._handleLeaveBalance();
+            return;
+        }
+
+        const attendanceRegex = /\b(attendance.*summary|attendance.*details|my.*attendance|how.*many.*days.*present)\b/i;
+        if (attendanceRegex.test(lower)) {
+            this._conversationState = null;
+            this._handleAttendanceSummary();
+            return;
+        }
+
+        const applyLeaveRegex = /\b(apply.*leave|request.*leave|take.*leave|need.*leave|want.*leave|want.*to.*apply.*leave)\b/i;
+        if (applyLeaveRegex.test(lower)) {
+            this._conversationState = null;
+            this._handleApplyLeaveLocal(text);
             return;
         }
 
@@ -499,12 +522,16 @@ export default class VoiceChatAssistant extends LightningElement {
                 case 'check_in':
                 case 'check_out':
                 case 'log_timesheet': {
-                    // Centralized Record Creation in Apex (Using JSON string to prevent mapping issues)
                     const resultMessage = await submitData({
                         p1: JSON.stringify(result),
                         p2: this.employeeId
                     });
-                    this._addBotMessage(resultMessage);
+                    // If no entries were provided, guide the user instead of showing error
+                    if (resultMessage && resultMessage.includes('No timesheet entries found')) {
+                        this._startTimesheetGuideFlow();
+                    } else {
+                        this._addBotMessage(resultMessage);
+                    }
                     break;
                 }
 
@@ -873,8 +900,11 @@ export default class VoiceChatAssistant extends LightningElement {
                         const name = bal.Leave_Type__r ? bal.Leave_Type__r.Leave_Type_Name__c : 'Unknown';
                         const avail = bal.Available__c || 0;
                         const alloc = bal.Total_Allocated__c || 0;
-                        const used = bal.Used__c || 0;
-                        html += `• <b>${name}</b>: ${avail} available (${alloc} allocated, ${used} used)<br>`;
+                        // Booked__c = deducted from available (portal "Used"); Used__c = portal "Pending"
+                        const used = bal.Booked__c || 0;
+                        const pending = bal.Used__c || 0;
+                        const pendingStr = pending > 0 ? `, ${pending} pending` : '';
+                        html += `• <b>${name}</b>: ${avail} available (${alloc} allocated, ${used} used${pendingStr})<br>`;
                     });
                     html += `<br>`;
                 }
@@ -890,7 +920,17 @@ export default class VoiceChatAssistant extends LightningElement {
         }
     }
 
-    // ─── ATTENDANCE SUMMARY ─────────────────────
+    // ─── TIMESHEET GUIDED FLOW ──────────────────
+    _startTimesheetGuideFlow() {
+        this._conversationState = { flow: 'timesheetGuide', step: 'awaitDetails' };
+        this._addBotMessage(
+            `⏱️ <b>Log Timesheet</b><br><br>` +
+            `Tell me the <b>project</b>, <b>task</b>, and <b>hours</b> you worked.<br><br>` +
+            `Example: <i>I worked 4 hours on Book Trust project for testing task</i>`
+        );
+    }
+
+
     async _handleAttendanceSummary() {
         this._showTyping();
         try {
@@ -916,6 +956,48 @@ export default class VoiceChatAssistant extends LightningElement {
     }
 
     // ─── APPLY LEAVE FLOW ───────────────────────
+    // ─── LOCAL APPLY LEAVE HANDLER ──────────────────────────────────────────
+    _handleApplyLeaveLocal(text) {
+        const lower = text.toLowerCase();
+        const details = this._parseLeaveDetails(text);
+        
+        // Start the guided flow with whatever we found
+        this._startApplyLeaveFlow({
+            leaveType: details.leaveType,
+            startDate: details.startDate,
+            endDate: details.endDate,
+            reason: details.reason
+        });
+    }
+
+    _parseLeaveDetails(text) {
+        const lower = text.toLowerCase();
+        const res = { leaveType: null, startDate: null, endDate: null, reason: null };
+
+        // 1. Try to find leave type
+        const types = ['casual', 'sick', 'marriage', 'earned', 'maternity', 'paternity', 'privilege'];
+        for (const t of types) {
+            if (lower.includes(t)) { res.leaveType = t; break; }
+        }
+
+        // 2. Try to find dates
+        const dates = this._parseDateRange(text);
+        if (dates) {
+            res.startDate = dates.start;
+            res.endDate = dates.end;
+        } else {
+            // Try single date
+            const dt = this._parseSingleDate(text);
+            if (dt) { res.startDate = dt; res.endDate = dt; }
+        }
+
+        // 3. Try to find reason
+        const reasonMatch = text.match(/(?:for|because|due to|reason|as)\s+([^.]+)/i);
+        if (reasonMatch) res.reason = reasonMatch[1].trim();
+
+        return res;
+    }
+
     async _startApplyLeaveFlow(preFilled = {}) {
         this._showTyping();
         try {
@@ -1390,6 +1472,10 @@ export default class VoiceChatAssistant extends LightningElement {
             this._handleLeaveStep(lower, original, state);
         } else if (state.flow === 'logTimesheet') {
             this._handleTimesheetStep(lower, original, state);
+        } else if (state.flow === 'timesheetGuide') {
+            // User replied with timesheet details — pass directly to AI
+            this._conversationState = null;
+            this._processWithAI(original);
         }
     }
 
@@ -1419,16 +1505,48 @@ export default class VoiceChatAssistant extends LightningElement {
                 state.data.leaveType = found;
                 state.data.leaveTypeName = found.Leave_Type__r ? found.Leave_Type__r.Leave_Type_Name__c : 'Leave';
                 state.data.leaveTypeId = found.Leave_Type__r ? found.Leave_Type__r.Id : found.Id;
-                state.step = 'awaitDates';
-                this._addBotMessage(
-                    `Got it: <b>${state.data.leaveTypeName}</b><br><br>` +
-                    `Now, what dates? Examples:<br>` +
-                    `• <b>tomorrow</b><br>` +
-                    `• <b>February 23</b> or <b>Feb 23</b><br>` +
-                    `• <b>Feb 23 to Feb 27</b> (range)<br>` +
-                    `• <b>March 5 to March 10</b><br>` +
-                    `• <b>2026-02-20</b> (ISO format)`
-                );
+
+                // ── Smart: also try to extract date & reason from the SAME message ──
+                const inlineRange = this._parseDateRange(original);
+                if (inlineRange) {
+                    state.data.startDate = inlineRange.start;
+                    state.data.endDate = inlineRange.end;
+                    state.data.numDays = this._calculateDays(inlineRange.start, inlineRange.end);
+                    const datesStr = `📅 ${this._formatDate(inlineRange.start)} → ${this._formatDate(inlineRange.end)} (${state.data.numDays} day${state.data.numDays > 1 ? 's' : ''})`;
+
+                    // Try to extract reason from the same message
+                    const reasonMatch = original.match(/(?:,\s*|\s+)(?:I['']m|i am|because|due to|as|since|feeling|for attending|for going|for)\s+(.+)/i);
+                    const inlineReason = reasonMatch ? reasonMatch[1].trim() : null;
+
+                    if (inlineReason) {
+                        state.data.reason = inlineReason;
+                        state.step = 'awaitConfirm';
+                        this._addBotMessage(
+                            `Got it: <b>${state.data.leaveTypeName}</b><br>` +
+                            `${datesStr}<br>` +
+                            `📝 Reason: <b>${state.data.reason}</b><br><br>` +
+                            `Shall I submit this? (<b>yes</b> / <b>no</b>)`
+                        );
+                    } else {
+                        state.step = 'awaitReason';
+                        this._addBotMessage(
+                            `Got it: <b>${state.data.leaveTypeName}</b><br>${datesStr}<br><br>` +
+                            `What's the <b>reason</b> for leave?`
+                        );
+                    }
+                } else {
+                    // No inline date found — ask for it as before
+                    state.step = 'awaitDates';
+                    this._addBotMessage(
+                        `Got it: <b>${state.data.leaveTypeName}</b><br><br>` +
+                        `Now, what dates? Examples:<br>` +
+                        `• <b>tomorrow</b><br>` +
+                        `• <b>February 23</b> or <b>Feb 23</b><br>` +
+                        `• <b>Feb 23 to Feb 27</b> (range)<br>` +
+                        `• <b>March 5 to March 10</b><br>` +
+                        `• <b>2026-02-20</b> (ISO format)`
+                    );
+                }
                 break;
             }
             case 'awaitDates': {
@@ -1711,32 +1829,14 @@ export default class VoiceChatAssistant extends LightningElement {
                     return;
                 }
                 state.data.status = matchedStatus;
-                state.step = 'awaitDescription';
-                this._addBotMessage(
-                    `Status: <b>${matchedStatus}</b> ✓<br><br>` +
-                    `Any additional <b>description</b>? (or say <b>skip</b>)<br>` +
-                    `<i>(e.g. "Developed OBC component with validations")</i>`
-                );
-                break;
-            }
-            case 'awaitDescription': {
-                const skipWords = ['skip', 'no', 'none', 'na', 'n/a', '-'];
-                if (skipWords.includes(lower)) {
-                    // Use task name as description
-                    state.data.description = state.data.task;
-                } else if (!original || original.trim().length === 0) {
-                    state.data.description = state.data.task;
-                } else {
-                    state.data.description = original.trim();
-                }
                 state.step = 'awaitConfirm';
                 this._addBotMessage(
+                    `Status: <b>${matchedStatus}</b> ✓<br><br>` +
                     `⏱️ <b>Timesheet Entry Summary</b><br><br>` +
                     `Project: <b>${state.data.projectName}</b><br>` +
                     `Date: <b>${this._formatDate(state.data.date)}</b><br>` +
                     `Time: <b>${state.data.startTime} — ${state.data.endTime}</b> (${state.data.totalHours} hrs)<br>` +
                     `Task: <b>${state.data.task}</b><br>` +
-                    `Description: <b>${state.data.description}</b><br>` +
                     `Status: <b>${state.data.status}</b><br><br>` +
                     `Shall I submit this? (<b>yes</b> / <b>no</b>)`
                 );
@@ -1769,7 +1869,6 @@ export default class VoiceChatAssistant extends LightningElement {
                 Start_Time__c: data.startTime,
                 End_Time__c: data.endTime,
                 Task__c: data.task,
-                Description__c: data.description || 'Logged via Voice Assistant',
                 Status__c: statusValue,
                 Regular_Hours__c: data.regularHours || 0,
                 Overtime_Hours__c: data.overtimeHours || 0,

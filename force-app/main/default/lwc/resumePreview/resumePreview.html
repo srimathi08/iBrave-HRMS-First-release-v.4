@@ -1,0 +1,18 @@
+<template>
+  <!-- Toolbar -->
+  <div class="button-container">
+    <lightning-button
+      label="Download PDF"
+      onclick={handleDownloadPDF}
+      disabled={isDownloadDisabled}
+      class="slds-m-bottom_small">
+    </lightning-button>
+  </div>
+
+  <!-- 🔴 Only candidate content is displayed -->
+  <div class="resume-page resume-container" id="capture" data-id="capture">
+    <!-- Candidate Content (dynamic HTML inserted here) -->
+    <div class="resume-content" lwc:dom="manual"></div>
+  </div>
+
+</template>

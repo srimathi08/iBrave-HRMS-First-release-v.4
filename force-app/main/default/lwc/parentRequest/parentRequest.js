@@ -62,4 +62,3 @@ export default class ParentRequestContainer extends LightningElement {
         return this.allowedRequests.length > 0;
     }
 }
-

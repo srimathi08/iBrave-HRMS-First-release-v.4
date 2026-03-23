@@ -52,7 +52,7 @@ wiredEntries(result) {
             id: entry.Id,
             date: entry.Date__c,
             day: this.getDayOfWeek(entry.Date__c),
-            project: entry.Project__r ? entry.Project__r.Name : '',
+            project: entry.Project__r ? (entry.Related_Project__r ? `${entry.Project__r.Name} (${entry.Related_Project__r.Name})` : entry.Project__r.Name) : '',
             projectId: entry.Project__c,
             startTime: this.formatTime(entry.Start_Time__c),
             endTime: this.formatTime(entry.End_Time__c),
@@ -63,7 +63,6 @@ wiredEntries(result) {
             approvalStatus: entry.Approval_Status__c || 'Draft',
             statusClass: this.getStatusClass(entry.Status__c),
             employmentStatus: entry.Billing_Status__c, 
-            description: entry.Description__c,
             approvalStatusClass: this.getApprovalStatusClass(entry.Approval_Status__c)
         }));
     } else if (error) {
@@ -254,6 +253,21 @@ handleMonthlyWeekDetails(event) {
                 this.showToast('Error', errMsg, 'error');
             });
     }
+}
+handleWeekTotalForward(event) {
+    console.log(
+        'TimesheetManager received week total:',
+        event.detail.weekTotalHours
+    );
+
+    // 🔁 Forward event to EmployeeDashboard
+    this.dispatchEvent(
+        new CustomEvent('weektotalupdate', {
+            detail: event.detail,
+            bubbles: true,
+            composed: true
+        })
+    );
 }
 
     showToast(title, message, variant) {

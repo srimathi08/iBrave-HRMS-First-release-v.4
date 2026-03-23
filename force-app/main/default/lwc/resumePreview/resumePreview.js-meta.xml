@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>64.0</apiVersion>
+    <isExposed>true</isExposed>
+    <targets>
+        <target>lightning__RecordPage</target>
+        <target>lightning__AppPage</target>
+        <target>lightning__HomePage</target>
+       <target>lightning__FlowScreen</target>
+    </targets>
+    <targetConfigs>
+         <targetConfig targets="lightning__FlowScreen">
+            <property name="OutputPrompt" type="String" label="Resume Output (from Flow)" />
+            <property name="BadgeList" type="String" label="Badge Names (comma-separated)" />
+            <property name="recordId" type="String" label="Record Id" role="inputOnly"/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

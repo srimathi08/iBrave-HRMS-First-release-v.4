@@ -773,7 +773,7 @@ export default class WeeklyTimesheetView extends LightningElement {
                 id: entry.Id,
                 date: this.formatDate(entryDate),
                 day: this.getDayName(entryDate),
-                project: entry.Project__r?.Name || '-',
+                project: entry.Project__r ? (entry.Related_Project__r ? `${entry.Project__r.Name} (${entry.Related_Project__r.Name})` : entry.Project__r.Name) : '-',
                 task: entry.Task__c || '-',
                 description: entry.Description__c || '-',
                 hours: regular,

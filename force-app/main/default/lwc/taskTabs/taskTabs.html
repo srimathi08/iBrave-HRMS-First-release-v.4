@@ -1,0 +1,140 @@
+<template>
+    <lightning-card>
+        <div slot="title">My Tasks</div>
+
+        <div slot="actions" class="view-actions">
+            <lightning-button-icon
+                icon-name={sortIcon}
+                alternative-text="Sort by Due Date"
+                onclick={toggleSort}>
+            </lightning-button-icon>
+            <lightning-button label="+ Create Task" onclick={openNewTask}></lightning-button>
+        </div>
+
+        <lightning-tabset active-tab-value={activeTab}>
+            <template for:each={tabs} for:item="tab">
+                <lightning-tab
+                    key={tab.value}
+                    label={tab.label}
+                    value={tab.value}
+                    onactive={handleTabChange}>
+
+                    <template if:false={loaded}>
+                        <lightning-spinner size="small"></lightning-spinner>
+                    </template>
+
+                    <template if:true={loaded}>
+                        <div class="list-row list-header">
+                            <span>Subject</span>
+                            <span>Status</span>
+                            <span>Priority</span>
+                            <span>Comments</span>
+                            <span>Due Date</span>
+                            <span>Assigned To</span>
+                            <span></span>
+                        </div>
+
+                        <template for:each={rows} for:item="t">
+                            <div key={t.Id} class="list-row">
+
+                                <!-- Subject -->
+                                <span class="editable-cell" data-field="Subject" data-id={t.Id} onclick={startEdit}>
+                                    <template if:false={t.isEditingSubject}>
+                                        <a class="subject-link" data-id={t.Id} onclick={handleOpenRecord}>
+                                            {t.Subject}
+                                        </a>
+                                    </template>
+                                    <template if:true={t.isEditingSubject}>
+                                        <lightning-input
+                                            value={t.Subject}
+                                            data-field="Subject"
+                                            data-id={t.Id}
+                                            onchange={handleFieldChange}
+                                            onblur={handleBlur}>
+                                        </lightning-input>
+                                    </template>
+                                </span>
+
+                                <!-- Status -->
+                                <span class="editable-cell" data-field="Status" data-id={t.Id} onclick={startEdit}>
+                                    <template if:false={t.isEditingStatus}>{t.Status}</template>
+                                    <template if:true={t.isEditingStatus}>
+                                        <lightning-input
+                                            value={t.Status}
+                                            data-field="Status"
+                                            data-id={t.Id}
+                                            onchange={handleFieldChange}
+                                            onblur={handleBlur}>
+                                        </lightning-input>
+                                    </template>
+                                </span>
+
+                                <!-- Priority (COLOR FIXED ✅) -->
+                                <span class="editable-cell {t.priorityClass}" data-field="Priority" data-id={t.Id} onclick={startEdit}>
+                                    <template if:false={t.isEditingPriority}>
+                                        {t.Priority}
+                                    </template>
+                                    <template if:true={t.isEditingPriority}>
+                                        <lightning-combobox
+                                            value={t.Priority}
+                                            data-field="Priority"
+                                            data-id={t.Id}
+                                            options={priorityOptions}
+                                            onchange={handleFieldChange}
+                                            onblur={handleBlur}>
+                                        </lightning-combobox>
+                                    </template>
+                                </span>
+
+                                <!-- Comments -->
+                                <span class="editable-cell Comments-cell" data-field="Description" data-id={t.Id} onclick={startEdit}>
+                                    <template if:false={t.isEditingDescription}>{t.Comments}</template>
+                                    <template if:true={t.isEditingDescription}>
+                                        <lightning-input
+                                            value={t.Comments}
+                                            data-field="Description"
+                                            data-id={t.Id}
+                                            onchange={handleFieldChange}
+                                            onblur={handleBlur}>
+                                        </lightning-input>
+                                    </template>
+                                </span>
+
+                                <!-- Due Date (COLOR FIXED ✅) -->
+                                <span class="editable-cell {t.dueClass}" data-field="ActivityDate" data-id={t.Id} onclick={startEdit}>
+                                    <template if:false={t.isEditingActivityDate}>
+                                        {t.ActivityDateDisplay}
+                                    </template>
+                                    <template if:true={t.isEditingActivityDate}>
+                                        <lightning-input
+                                            type="date"
+                                            value={t.ActivityDate}
+                                            data-field="ActivityDate"
+                                            data-id={t.Id}
+                                            onchange={handleFieldChange}
+                                            onblur={handleBlur}>
+                                        </lightning-input>
+                                    </template>
+                                </span>
+
+                                <span>{t.assignedTo}</span>
+
+                                <lightning-button-menu data-id={t.Id} onselect={handleRowAction}>
+                                    <lightning-menu-item label="View" value="view"></lightning-menu-item>
+                                    <lightning-menu-item label="Edit" value="edit"></lightning-menu-item>
+                                    <lightning-menu-item label="Delete" value="delete"></lightning-menu-item>
+                                </lightning-button-menu>
+                            </div>
+                        </template>
+
+                        <template if:true={hasNoRecords}>
+                            <div class="slds-p-around_medium slds-text-color_weak">
+                                No tasks found.
+                            </div>
+                        </template>
+                    </template>
+                </lightning-tab>
+            </template>
+        </lightning-tabset>
+    </lightning-card>
+</template>

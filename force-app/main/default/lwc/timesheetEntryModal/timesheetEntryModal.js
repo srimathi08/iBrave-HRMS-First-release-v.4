@@ -4,8 +4,12 @@ import createTimesheetEntry from '@salesforce/apex/TimesheetController.createTim
 import updateTimesheetEntry from '@salesforce/apex/TimesheetController.updateTimesheetEntry';
 import getStatusPicklistValues from '@salesforce/apex/TimesheetController.getStatusPicklistValues';
 import createMultipleTimesheetEntries from '@salesforce/apex/TimesheetController.createMultipleTimesheetEntries';
+import getAllActiveProjects from '@salesforce/apex/TimesheetController.getAllActiveProjects';
 // import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import LightningAlert from 'lightning/alert';
+
+const RD_PROJECT_ID = 'a0bfs0000003hDJAAY';
+const LEARNING_PROJECT_ID = 'a0bfs0000003t9dAAA';
 
 export default class TimesheetEntryModal extends LightningElement {
     _entry;
@@ -22,8 +26,12 @@ export default class TimesheetEntryModal extends LightningElement {
     // single-entry fields
     @track entryId = null;
     @track entryDate; entryProject; startTime = '09:30'; endTime = '18:30';
-    @track task; description; regularHours = 0; overtimeHours = 0; totalHours = 0;
+    @track task; regularHours = 0; overtimeHours = 0; totalHours = 0;
     @track projectOptions = []; status; statusOptions = []; approvalStatus = 'Draft'; employmentStatus = '';
+    @track allProjectOptions = [];
+    @track relatedProjectId;
+    @track isRD = false;
+    @track isLearning = false;
 
     // multi-row
     @track rows = []; rowIdCounter = 0;
@@ -69,6 +77,24 @@ export default class TimesheetEntryModal extends LightningElement {
         }
     }
 
+    @wire(getAllActiveProjects) wiredAllProjects({ error, data }) {
+        if (data) {
+            this.allProjectOptions = data.map(d => ({ label: d.label, value: d.value }));
+        } else if (error) {
+            console.error('getAllActiveProjects error', error);
+            this.allProjectOptions = [];
+        }
+    }
+
+    @wire(getAllActiveProjects) wiredAllProjects({ error, data }) {
+        if (data) {
+            this.allProjectOptions = data.map(d => ({ label: d.label, value: d.value }));
+        } else if (error) {
+            console.error('getAllActiveProjects error', error);
+            this.allProjectOptions = [];
+        }
+    }
+
     createEmptyRow() {
         return {
             clientKey: 'r-' + (this.rowIdCounter++),
@@ -78,12 +104,15 @@ export default class TimesheetEntryModal extends LightningElement {
             startTime: null,  // Blank for user to enter
             endTime: null,    // Blank for user to enter
             task: '',
-            description: '',
             status: null,
             regularHours: 0,
             overtimeHours: 0,
             totalHours: 0,
-            approvalStatus: 'Draft'
+            approvalStatus: 'Draft',
+            relatedProjectId: null,
+            isRD: false,
+            isLearning: false,
+            relatedOptions: []
         };
     }
 
@@ -97,22 +126,34 @@ export default class TimesheetEntryModal extends LightningElement {
             this.startTime = (entry.Start_Time__c || entry.startTime ? this.formatTimeString(entry.Start_Time__c || entry.startTime) : '09:30');
             this.endTime = (entry.End_Time__c || entry.endTime ? this.formatTimeString(entry.End_Time__c || entry.endTime) : '18:30');
             this.task = entry.Task__c || entry.task || '';
-            this.description = entry.Description__c || entry.description || '';
             this.regularHours = entry.Regular_Hours__c || entry.hours || 0;
             this.overtimeHours = entry.Overtime_Hours__c || entry.overtime || 0;
             this.totalHours = entry.Total_Hours__c || entry.totalHours || 0;
             this.status = entry.Status__c || entry.status || null;
             this.approvalStatus = entry.Approval_Status__c || entry.approvalStatus || 'Draft';
             this.employmentStatus = entry.Billing_Status__c || entry.employmentStatus || '';
+            this.relatedProjectId = entry.Related_Project__c || entry.relatedProjectId || null;
+            this.isRD = (this.entryProject === RD_PROJECT_ID);
+            this.isLearning = (this.entryProject === LEARNING_PROJECT_ID);
+            this.updateSingleRelatedOptions();
             this.rows = [];
         } else {
             // new multi-row
             this.entryId = null;
             this.entryDate = null; this.entryProject = null; this.startTime = '09:30'; this.endTime = '18:30';
-            this.task = ''; this.description = ''; this.regularHours = 0; this.overtimeHours = 0; this.totalHours = 0;
+            this.task = ''; this.regularHours = 0; this.overtimeHours = 0; this.totalHours = 0;
             this.status = null; this.approvalStatus = 'Draft'; this.employmentStatus = '';
+            this.relatedProjectId = null; this.isRD = false; this.isLearning = false;
+            this.updateSingleRelatedOptions();
             this.rows = [this.createEmptyRow()];
         }
+    }
+
+    @track singleRelatedOptions = [];
+    updateSingleRelatedOptions() {
+        if (this.isRD) this.singleRelatedOptions = this.projectOptions;
+        else if (this.isLearning) this.singleRelatedOptions = this.allProjectOptions;
+        else this.singleRelatedOptions = [];
     }
 
     formatTimeString(sfTime) {
@@ -141,6 +182,12 @@ export default class TimesheetEntryModal extends LightningElement {
             this.entryProject = value;
             const sel = this.projectOptions.find(p => p.value === value);
             this.employmentStatus = sel ? sel.employmentStatus : '';
+            this.isRD = (value === RD_PROJECT_ID);
+            this.isLearning = (value === LEARNING_PROJECT_ID);
+            this.updateSingleRelatedOptions();
+            if (!this.isRD && !this.isLearning) this.relatedProjectId = null;
+        } else if (label === 'Related Project' || name === 'relatedProject') {
+            this.relatedProjectId = value;
         } else if (label === 'Date' || name === 'entryDate') {
             this.entryDate = value;
         } else if (label === 'Start Time') {
@@ -148,9 +195,6 @@ export default class TimesheetEntryModal extends LightningElement {
         } else if (label === 'End Time') {
             this.endTime = value;
         } else if (label === 'Task *') {
-            this.task = value;
-        } else if (label === 'Description') {
-            this.description = value;
         } else if (label === 'Status *' || name === 'entryStatus') {
             this.status = value;
         }
@@ -207,13 +251,13 @@ export default class TimesheetEntryModal extends LightningElement {
             Start_Time__c: st,
             End_Time__c: et,
             Task__c: (this.task || '').trim(),
-            Description__c: (this.description || '').trim(),
             Status__c: this.status || (this.statusOptions.length ? this.statusOptions[0].value : null),
             Regular_Hours__c: this.regularHours || 0,
             Overtime_Hours__c: this.overtimeHours || 0,
             Total_Hours__c: this.totalHours || 0,
             Billing_Status__c: this.employmentStatus || null,
-            Approval_Status__c: this.approvalStatus || 'Draft'
+            Approval_Status__c: this.approvalStatus || 'Draft',
+            Related_Project__c: this.relatedProjectId || null
         };
         console.log('Saving entry with fields', fields);
         console.log('Saving entry with fields1', JSON.stringify(fields));
@@ -273,7 +317,16 @@ export default class TimesheetEntryModal extends LightningElement {
             row.projectId = value;
             const proj = this.projectOptions.find(p => p.value === value);
             row.employmentStatus = proj ? proj.employmentStatus : '';
+            row.isRD = (value === RD_PROJECT_ID);
+            row.isLearning = (value === LEARNING_PROJECT_ID);
+            if (row.isRD) row.relatedOptions = this.projectOptions;
+            else if (row.isLearning) row.relatedOptions = this.allProjectOptions;
+            else row.relatedOptions = [];
+            
+            if (!row.isRD && !row.isLearning) row.relatedProjectId = null;
             console.log('row.employmentStatus' + row.employmentStatus)
+        } else if (field === 'relatedProjectId') {
+            row.relatedProjectId = value;
         } else if (field === 'date') {
             row.date = value;
             // Weekend validation
@@ -291,7 +344,6 @@ export default class TimesheetEntryModal extends LightningElement {
         else if (field === 'startTime') row.startTime = value;
         else if (field === 'endTime') row.endTime = value;
         else if (field === 'task') row.task = value ? value.trim() : '';
-        else if (field === 'description') row.description = value ? value.trim() : '';
         else if (field === 'status') row.status = value;
         copy[idx] = row; this.rows = copy;
         if (field === 'startTime' || field === 'endTime') this.calculateRowHours(idx);
@@ -441,13 +493,13 @@ export default class TimesheetEntryModal extends LightningElement {
                 Start_Time__c: st,
                 End_Time__c: et,
                 Task__c: r.task,
-                Description__c: r.description || '',
                 Status__c: r.status,
                 Regular_Hours__c: r.regularHours || 0,
                 Overtime_Hours__c: r.overtimeHours || 0,
                 Total_Hours__c: r.totalHours || 0,
                 Billing_Status__c: r.employmentStatus || null,
-                Approval_Status__c: r.approvalStatus || 'Draft'
+                Approval_Status__c: r.approvalStatus || 'Draft',
+                Related_Project__c: r.relatedProjectId || null
             });
         }
 
